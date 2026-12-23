@@ -8,6 +8,36 @@
     <title>Sachin Kumar</title>
 
     <style>
+        /* DSA Progress Chart */
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .chart-container h2 {
+            color: #222;
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .chart-container p {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            max-width: 420px;
+            height: 300px;
+            margin: auto;
+        }
+
+
         * {
             margin: 0;
             padding: 0;
@@ -353,15 +383,19 @@
 
     <div class="container">
 
-        <!-- Header -->
+                <!-- Header -->
 
-        <div class="header">
+        <!-- DSA Progress Chart -->
 
-            <h1>DSA Problems</h1>
+        <div class="chart-container">
 
-            <p>
-                My LeetCode and Data Structures & Algorithms problem-solving journey
-            </p>
+            <h2>My Solving Progress</h2>
+
+            <p>Distribution of Easy, Medium and Hard problems</p>
+
+            <div class="chart-wrapper">
+                <canvas id="dsaChart"></canvas>
+            </div>
 
         </div>
 
@@ -457,7 +491,131 @@
     </div>
 
 
-    <script> const searchInput = document.getElementById("searchInput"); const rows = document.querySelectorAll(".question-row"); const noResult = document.getElementById("noResult"); searchInput.addEventListener("input", function () { const searchValue = this.value.toLowerCase().trim(); let found = 0; rows.forEach(row => { const title = row.dataset.title; const number = row.dataset.number; if (title.includes(searchValue) || number.includes(searchValue)) { row.style.display = "table-row"; found++; } else { row.style.display = "none"; } }); if (found === 0) { noResult.style.display = "block"; } else { noResult.style.display = "none"; } }); </script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Search functionality
+
+    const searchInput = document.getElementById("searchInput");
+    const rows = document.querySelectorAll(".question-row");
+    const noResult = document.getElementById("noResult");
+
+    searchInput.addEventListener("input", function () {
+
+        const searchValue = this.value.toLowerCase().trim();
+        let found = 0;
+
+        rows.forEach(row => {
+
+            const title = row.dataset.title;
+            const number = row.dataset.number;
+
+            if (
+                title.includes(searchValue) ||
+                number.includes(searchValue)
+            ) {
+                row.style.display = "table-row";
+                found++;
+            } else {
+                row.style.display = "none";
+            }
+
+        });
+
+        noResult.style.display = found === 0 ? "block" : "none";
+
+    });
+
+
+    // DSA Progress Bar Chart
+
+    const easyCount = Number(<%- JSON.stringify(easy) %>);
+    const mediumCount = Number(<%- JSON.stringify(medium) %>);
+    const hardCount = Number(<%- JSON.stringify(hard) %>);
+
+    const ctx = document.getElementById("dsaChart");
+
+    new Chart(ctx, {
+
+        type: "bar",
+
+        data: {
+
+            labels: ["Easy", "Medium", "Hard"],
+
+            datasets: [{
+                label: "Problems Solved",
+
+                data: [
+                    easyCount,
+                    mediumCount,
+                    hardCount
+                ],
+
+                backgroundColor: [
+                    "#22c55e",
+                    "#f59e0b",
+                    "#ef4444"
+                ],
+
+                borderRadius: 8,
+                barThickness: 60
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    },
+
+                    title: {
+                        display: true,
+                        text: "Number of Questions"
+                    }
+                },
+
+                x: {
+                    title: {
+                        display: true,
+                        text: "Difficulty Level"
+                    }
+                }
+
+            },
+
+            plugins: {
+
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return context.raw + " Problems Solved";
+                        }
+                    }
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
+</body>
+</html>
 
 </body>
 
