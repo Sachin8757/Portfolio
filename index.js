@@ -105,6 +105,46 @@ app.get('/show', (req, res) => {
   res.json(contactQueries);
 });
 
+app.post('/contact', async (req, res) => {
+    try {
+        const { name, email, message } = req.body;
+
+        const mailOptions = {
+            from: process.env.EMAIL_USER,
+            to: process.env.TO_USER,
+            replyTo: email,
+            subject: `New Portfolio Contact Message from ${name}`,
+
+            text: `
+                You received a new message from your portfolio.
+
+                Name: ${name}
+                Email: ${email}
+
+                Message:
+                ${message}
+            `,
+
+            html: `
+                <h2>New Portfolio Contact Message</h2>
+                <p><strong>Name:</strong> ${name}</p>
+                <p><strong>Email:</strong> ${email}</p>
+                <p><strong>Message:</strong></p>
+                <p>${message}</p>
+            `
+        };
+
+        await transporter.sendMail(mailOptions);
+
+        res.status(200).send("Message sent successfully!");
+
+    } catch (error) {
+        console.error("Email Error:", error);
+        res.status(500).send("Unable to send message. Please try again.");
+    }
+});
+
+
 app.listen(port, () => {
   console.log("app running...");
 });
